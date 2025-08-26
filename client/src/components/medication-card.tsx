@@ -25,11 +25,16 @@ export default function MedicationCard({ medication, logs, onStatusUpdate }: Med
         icon: TriangleAlert,
         color: "text-orange-500",
         bgColor: "bg-orange-500",
-        text: `Missed: ${new Date(lastMissed.scheduledTime).toLocaleTimeString('en-US', { 
-          hour: 'numeric', 
-          minute: '2-digit',
-          hour12: true 
-        })}`,
+        text: `Missed: ${(() => {
+          const utcTime = new Date(lastMissed.scheduledTime);
+          const localTime = new Date(utcTime.getUTCFullYear(), utcTime.getUTCMonth(), utcTime.getUTCDate(), 
+                                   utcTime.getUTCHours(), utcTime.getUTCMinutes());
+          return localTime.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+          });
+        })()}`,
         status: "Missed" as const
       };
     }
@@ -49,11 +54,16 @@ export default function MedicationCard({ medication, logs, onStatusUpdate }: Med
         icon: Clock,
         color: "text-primary",
         bgColor: "bg-gray-300",
-        text: `Next: ${new Date(nextLog.scheduledTime).toLocaleTimeString('en-US', { 
-          hour: 'numeric', 
-          minute: '2-digit',
-          hour12: true 
-        })}`,
+        text: `Next: ${(() => {
+          const utcTime = new Date(nextLog.scheduledTime);
+          const localTime = new Date(utcTime.getUTCFullYear(), utcTime.getUTCMonth(), utcTime.getUTCDate(), 
+                                   utcTime.getUTCHours(), utcTime.getUTCMinutes());
+          return localTime.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+          });
+        })()}`,
         status: "Scheduled" as const
       };
     }
