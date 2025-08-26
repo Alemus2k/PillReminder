@@ -38,7 +38,7 @@ export default function Dashboard() {
     mutationFn: ({ logId, status }: { logId: string, status: 'taken' | 'missed' }) =>
       apiRequest('PUT', `/api/medication-logs/${logId}`, { 
         status, 
-        actualTime: new Date() 
+        actualTime: new Date().toISOString() 
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/medication-logs/today'] });
