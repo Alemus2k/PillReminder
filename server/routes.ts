@@ -130,15 +130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time for today in PST
-          const today = new Date();
-          const pstYear = today.getFullYear();
-          const pstMonth = today.getMonth();
-          const pstDate = today.getDate();
-          
-          // Create a date string for PST time and parse it correctly
-          const dateString = `${pstYear}-${String(pstMonth + 1).padStart(2, '0')}-${String(pstDate).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00.000-08:00`;
-          const scheduledTime = new Date(dateString);
+          // Create scheduled time for today
+          const scheduledTime = new Date();
+          scheduledTime.setHours(hours, minutes, 0, 0);
           
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
