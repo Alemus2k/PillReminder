@@ -21,7 +21,7 @@ export default function ActiveReminder({ medication, log, onMarkTaken, onSnooze 
             {medication.name} {medication.dosage}
           </div>
           <div className="text-base opacity-90" data-testid="text-reminder-time">
-            Take now
+            Please take your medication now
           </div>
         </div>
       </div>
@@ -32,7 +32,7 @@ export default function ActiveReminder({ medication, log, onMarkTaken, onSnooze 
           data-testid="button-mark-taken"
         >
           <Check className="w-5 h-5 mr-2 inline" />
-          Taken
+          Yes, I Took It
         </button>
         <button 
           onClick={onSnooze}
