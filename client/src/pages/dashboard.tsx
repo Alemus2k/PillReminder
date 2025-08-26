@@ -37,8 +37,7 @@ export default function Dashboard() {
   const markTakenMutation = useMutation({
     mutationFn: ({ logId, status }: { logId: string, status: 'taken' | 'missed' }) =>
       apiRequest('PUT', `/api/medication-logs/${logId}`, { 
-        status, 
-        actualTime: new Date().toISOString() 
+        status
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/medication-logs/today'] });
