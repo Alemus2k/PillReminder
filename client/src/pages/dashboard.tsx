@@ -57,29 +57,39 @@ export default function Dashboard() {
     const now = new Date();
     const currentTime = now.getTime();
     
+    console.log('Checking reminders...', {
+      now: now.toLocaleTimeString(),
+      logsCount: todaysLogs.length,
+      logs: todaysLogs.map(log => ({
+        id: log.id,
+        scheduledTime: new Date(log.scheduledTime).toLocaleTimeString(),
+        status: log.status,
+        timeDiff: currentTime - new Date(log.scheduledTime).getTime()
+      }))
+    });
+    
     // Find overdue medications (scheduled time has passed but not taken)
     const overdueLog = todaysLogs.find((log: MedicationLog) => {
-      // Since we store times as UTC but want to compare to local time,
-      // we need to treat the stored UTC time as if it's in local time
-      const scheduledTimeStr = log.scheduledTime; // e.g. "2025-08-26T22:15:00.000Z"
-      const timeOnly = scheduledTimeStr.split('T')[1].split('.')[0]; // e.g. "22:15:00"
-      
-      // Create today's date with the scheduled time
-      const today = new Date();
-      const [hours, minutes, seconds] = timeOnly.split(':').map(Number);
-      const scheduledTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, seconds);
-      
+      const scheduledTime = new Date(log.scheduledTime);
       const timeDiff = currentTime - scheduledTime.getTime();
       
-      // Show reminder if it's within 1 hour of scheduled time and not taken
-      return log.status === 'scheduled' && 
-             timeDiff >= 0 && 
-             timeDiff <= 60 * 60 * 1000; // 1 hour window
+      console.log('Checking log:', {
+        scheduledTime: scheduledTime.toLocaleTimeString(),
+        status: log.status,
+        timeDiff,
+        isOverdue: log.status === 'scheduled' && timeDiff >= 0
+      });
+      
+      // Show reminder if it's past scheduled time and not taken
+      return log.status === 'scheduled' && timeDiff >= 0;
     });
+
+    console.log('Found overdue log:', overdueLog);
 
     if (overdueLog && !activeReminder) {
       const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
       if (medication) {
+        console.log('Setting active reminder for:', medication.name);
         setActiveReminder({ medication, log: overdueLog });
         audioNotification.play();
       }
