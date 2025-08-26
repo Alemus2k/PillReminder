@@ -53,26 +53,47 @@ export default function Dashboard() {
   useEffect(() => {
     if (!medications.length || !todaysLogs.length) return;
 
-    const now = new Date();
-    
-    // Find overdue medications (scheduled time has passed but not taken)
-    const overdueLog = todaysLogs.find((log: MedicationLog) => {
-      const scheduledTime = new Date(log.scheduledTime);
-      const timeDiff = now.getTime() - scheduledTime.getTime();
+    const checkReminders = () => {
+      const now = new Date();
+      console.log("Checking reminders at:", now.toISOString());
       
-      // Show reminder if it's within 1 hour of scheduled time and not taken
-      return log.status === 'scheduled' && 
-             timeDiff >= 0 && 
-             timeDiff <= 60 * 60 * 1000; // 1 hour window
-    });
+      // Find overdue medications (scheduled time has passed but not taken)
+      const overdueLog = todaysLogs.find((log: MedicationLog) => {
+        const scheduledTime = new Date(log.scheduledTime);
+        const timeDiff = now.getTime() - scheduledTime.getTime();
+        
+        console.log("Checking medication:", {
+          logId: log.id,
+          scheduledTime: scheduledTime.toISOString(),
+          currentTime: now.toISOString(),
+          timeDiff,
+          status: log.status,
+          isOverdue: log.status === 'scheduled' && timeDiff >= 0 && timeDiff <= 60 * 60 * 1000
+        });
+        
+        // Show reminder if it's within 1 hour of scheduled time and not taken
+        return log.status === 'scheduled' && 
+               timeDiff >= 0 && 
+               timeDiff <= 60 * 60 * 1000; // 1 hour window
+      });
 
-    if (overdueLog && !activeReminder) {
-      const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
-      if (medication) {
-        setActiveReminder({ medication, log: overdueLog });
-        audioNotification.play();
+      if (overdueLog && !activeReminder) {
+        const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
+        if (medication) {
+          console.log("TRIGGERING REMINDER:", { medication: medication.name, time: new Date(overdueLog.scheduledTime).toISOString() });
+          setActiveReminder({ medication, log: overdueLog });
+          audioNotification.play();
+        }
       }
-    }
+    };
+
+    // Check immediately
+    checkReminders();
+    
+    // Check every 10 seconds
+    const interval = setInterval(checkReminders, 10000);
+    
+    return () => clearInterval(interval);
   }, [medications, todaysLogs, activeReminder]);
 
   // Generate schedule on component mount
