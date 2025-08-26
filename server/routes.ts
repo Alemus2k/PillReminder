@@ -143,9 +143,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const scheduledTime = new Date(year, month, date, hours, minutes, 0, 0);
           
           // Convert to what would be the equivalent UTC time if user is in PST
-          // PST is UTC-8, so 10:00 PM PST = 6:00 AM UTC next day
-          const userTimezoneOffset = 8 * 60; // PST offset in minutes
-          const adjustedTime = new Date(scheduledTime.getTime() + (userTimezoneOffset * 60 * 1000));
+          // PST is GMT-8 (UTC-8), so 10:00 PM PST = 6:00 AM UTC next day
+          const userTimezoneOffset = -8 * 60; // PST is GMT-8, so offset is negative
+          const adjustedTime = new Date(scheduledTime.getTime() - (userTimezoneOffset * 60 * 1000));
           
           
           // Only create if scheduled time hasn't passed or doesn't exist
