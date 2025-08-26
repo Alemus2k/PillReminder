@@ -59,8 +59,17 @@ export default function Dashboard() {
     
     // Find overdue medications (scheduled time has passed but not taken)
     const overdueLog = todaysLogs.find((log: MedicationLog) => {
-      const scheduledTime = new Date(log.scheduledTime).getTime();
-      const timeDiff = currentTime - scheduledTime;
+      // Convert stored UTC time to local time for comparison
+      const utcTime = new Date(log.scheduledTime);
+      const localScheduledTime = new Date(
+        utcTime.getUTCFullYear(), 
+        utcTime.getUTCMonth(), 
+        utcTime.getUTCDate(), 
+        utcTime.getUTCHours(), 
+        utcTime.getUTCMinutes()
+      ).getTime();
+      
+      const timeDiff = currentTime - localScheduledTime;
       
       // Show reminder if it's within 1 hour of scheduled time and not taken
       return log.status === 'scheduled' && 
