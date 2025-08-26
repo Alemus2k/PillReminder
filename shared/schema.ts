@@ -8,6 +8,7 @@ export const medications = pgTable("medications", {
   name: text("name").notNull(),
   dosage: text("dosage").notNull(),
   reminderTimes: json("reminder_times").$type<string[]>().notNull(),
+  timezone: text("timezone").notNull().default('America/Los_Angeles'),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -24,6 +25,7 @@ export const insertMedicationSchema = createInsertSchema(medications).pick({
   name: true,
   dosage: true,
   reminderTimes: true,
+  timezone: true,
 });
 
 export const insertMedicationLogSchema = createInsertSchema(medicationLogs).pick({

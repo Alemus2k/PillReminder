@@ -130,21 +130,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time for today in PST
-          // Since the server runs in UTC but we want PST times, we need to calculate PST properly
+          // Create scheduled time using the medication's timezone
           const now = new Date();
+          const today = now.toISOString().split('T')[0]; // Get YYYY-MM-DD format
           
-          // Create the intended PST time
-          const pstTime = new Date();
-          pstTime.setUTCHours(hours + 8, minutes, 0, 0); // Add 8 hours to convert PST to UTC
+          // Create a time string in the medication's timezone
+          const timeStr24 = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
+          const dateTimeStr = `${today}T${timeStr24}`;
           
-          // If the result is tomorrow (past midnight UTC), adjust to today
-          if (pstTime.getUTCDate() !== now.getUTCDate()) {
-            pstTime.setUTCDate(now.getUTCDate());
-            pstTime.setUTCHours(hours + 8, minutes, 0, 0);
-          }
+          // Create Date object and treat it as being in the medication's timezone
+          const scheduledTime = new Date(dateTimeStr);
           
-          const scheduledTime = pstTime;
+          // Convert timezone offset - get the offset for the medication's timezone
+          const timezoneOffsets = {
+            'America/Los_Angeles': -8 * 60, // PST is UTC-8
+            'America/Denver': -7 * 60,      // MST is UTC-7  
+            'America/Chicago': -6 * 60,     // CST is UTC-6
+            'America/New_York': -5 * 60,    // EST is UTC-5
+            'Pacific/Honolulu': -10 * 60,   // HST is UTC-10
+            'America/Anchorage': -9 * 60    // AKST is UTC-9
+          };
+          
+          const timezoneOffset = timezoneOffsets[medication.timezone as keyof typeof timezoneOffsets] || -8 * 60;
+          
+          // Adjust the time to UTC by subtracting the timezone offset
+          scheduledTime.setMinutes(scheduledTime.getMinutes() - timezoneOffset);
           
           
           // Only create if scheduled time hasn't passed or doesn't exist

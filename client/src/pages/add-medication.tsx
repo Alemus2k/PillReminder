@@ -13,6 +13,7 @@ import BottomNavigation from "@/components/bottom-navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 
 const addMedicationFormSchema = insertMedicationSchema.extend({
@@ -37,6 +38,7 @@ export default function AddMedication() {
       name: '',
       dosage: '',
       reminderTimes: [''],
+      timezone: 'America/Los_Angeles',
     },
   });
 
@@ -142,6 +144,33 @@ export default function AddMedication() {
               {errors.dosage && (
                 <p className="text-destructive text-sm" data-testid="error-medication-dosage">
                   {errors.dosage.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="timezone" className="text-lg font-semibold">
+                Time Zone
+              </Label>
+              <Select 
+                onValueChange={(value) => setValue('timezone', value)}
+                defaultValue="America/Los_Angeles"
+              >
+                <SelectTrigger className="touch-target text-xl p-4 border-2" data-testid="select-timezone">
+                  <SelectValue placeholder="Select timezone" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="America/Los_Angeles">Pacific Time (PST/PDT)</SelectItem>
+                  <SelectItem value="America/Denver">Mountain Time (MST/MDT)</SelectItem>
+                  <SelectItem value="America/Chicago">Central Time (CST/CDT)</SelectItem>
+                  <SelectItem value="America/New_York">Eastern Time (EST/EDT)</SelectItem>
+                  <SelectItem value="Pacific/Honolulu">Hawaii Time (HST)</SelectItem>
+                  <SelectItem value="America/Anchorage">Alaska Time (AKST/AKDT)</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.timezone && (
+                <p className="text-destructive text-sm" data-testid="error-timezone">
+                  {errors.timezone.message}
                 </p>
               )}
             </div>
