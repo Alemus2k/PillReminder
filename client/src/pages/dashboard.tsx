@@ -70,6 +70,11 @@ export default function Dashboard() {
       if (overdueLog && !activeReminder) {
         const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
         if (medication) {
+          console.log("🔔 SHOWING REMINDER POPUP:", { 
+            medication: medication.name, 
+            logId: overdueLog.id,
+            status: overdueLog.status 
+          });
           setActiveReminder({ medication, log: overdueLog });
           audioNotification.play();
         }
@@ -92,6 +97,9 @@ export default function Dashboard() {
 
   const handleMarkTaken = () => {
     if (activeReminder) {
+      console.log("✅ USER CLICKED 'Yes, I Took It':", { 
+        logId: activeReminder.log.id 
+      });
       markTakenMutation.mutate({ 
         logId: activeReminder.log.id, 
         status: 'taken' 
