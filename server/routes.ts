@@ -130,15 +130,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time for today - treat the time as if it's in the user's timezone
-          // Since server is UTC, we need to adjust for the user's timezone
-          const now = new Date();
-          const utcYear = now.getUTCFullYear();
-          const utcMonth = now.getUTCMonth();
-          const utcDate = now.getUTCDate();
+          // Create scheduled time for today in PST
+          const today = new Date();
+          const pstYear = today.getFullYear();
+          const pstMonth = today.getMonth();
+          const pstDate = today.getDate();
           
-          // Create the time as UTC but representing the user's local time
-          const scheduledTime = new Date(Date.UTC(utcYear, utcMonth, utcDate, hours, minutes, 0, 0));
+          // Create a date string for PST time and parse it correctly
+          const dateString = `${pstYear}-${String(pstMonth + 1).padStart(2, '0')}-${String(pstDate).padStart(2, '0')}T${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00.000-08:00`;
+          const scheduledTime = new Date(dateString);
           
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
