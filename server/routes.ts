@@ -130,34 +130,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time for today in local timezone
-          // The issue is that setHours() treats the time as local to the server (UTC)
-          // but we want it to be local to the user's timezone
+          // Create scheduled time for today in PST
+          // Since the server runs in UTC but we want PST times, we need to calculate PST properly
           const now = new Date();
-          const year = now.getFullYear();
-          const month = now.getMonth(); 
-          const date = now.getDate();
           
-          // Create a date object representing the local time the user intended
-          // This creates the time as if the server were in the user's timezone
-          const scheduledTime = new Date(year, month, date, hours, minutes, 0, 0);
+          // Create the intended PST time
+          const pstTime = new Date();
+          pstTime.setUTCHours(hours + 8, minutes, 0, 0); // Add 8 hours to convert PST to UTC
           
-          // Convert to what would be the equivalent UTC time if user is in PST
-          // PST is GMT-8 (UTC-8), so 10:00 PM PST = 6:00 AM UTC next day
-          const userTimezoneOffset = -8 * 60; // PST is GMT-8, so offset is negative
-          const adjustedTime = new Date(scheduledTime.getTime() - (userTimezoneOffset * 60 * 1000));
+          // If the result is tomorrow (past midnight UTC), adjust to today
+          if (pstTime.getUTCDate() !== now.getUTCDate()) {
+            pstTime.setUTCDate(now.getUTCDate());
+            pstTime.setUTCHours(hours + 8, minutes, 0, 0);
+          }
+          
+          const scheduledTime = pstTime;
           
           
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
             log.medicationId === medication.id && 
-            Math.abs(new Date(log.scheduledTime).getTime() - adjustedTime.getTime()) < 60000 // within 1 minute
+            Math.abs(new Date(log.scheduledTime).getTime() - scheduledTime.getTime()) < 60000 // within 1 minute
           );
           
           if (!existingLog) {
             await storage.createMedicationLog({
               medicationId: medication.id,
-              scheduledTime: adjustedTime,
+              scheduledTime,
               status: 'scheduled'
             });
           }
