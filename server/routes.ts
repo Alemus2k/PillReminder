@@ -131,8 +131,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
           // Create scheduled time for today
+          // The user enters times in their local timezone (PST), but server is UTC
+          // When user enters 9:00 PM PST, we need to store it as 5:00 AM UTC next day
+          // or 1:00 AM UTC if it's PST (UTC-8) 
           const scheduledTime = new Date();
           scheduledTime.setHours(hours, minutes, 0, 0);
+          
+          console.log(`Original time: ${hours}:${minutes}`);
+          console.log(`Created time: ${scheduledTime.toString()}`);
+          console.log(`UTC time: ${scheduledTime.toISOString()}`);
           
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
