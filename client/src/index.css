@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 13%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 13%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(0, 0%, 13%);
+  --primary: hsl(211, 86%, 43%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --primary-dark: hsl(212, 92%, 32%);
+  --secondary: hsl(122, 43%, 34%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --secondary-dark: hsl(122, 53%, 23%);
+  --muted: hsl(0, 0%, 96%);
+  --muted-foreground: hsl(0, 0%, 45%);
+  --accent: hsl(0, 0%, 96%);
+  --accent-foreground: hsl(0, 0%, 13%);
+  --destructive: hsl(4, 73%, 51%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --destructive-dark: hsl(8, 80%, 36%);
+  --border: hsl(0, 0%, 90%);
+  --input: hsl(0, 0%, 90%);
+  --ring: hsl(211, 86%, 43%);
+  --success: hsl(123, 46%, 34%);
+  --success-dark: hsl(122, 43%, 34%);
+  --warning: hsl(38, 92%, 50%);
+  --warning-dark: hsl(32, 95%, 44%);
+  --gray-soft: hsl(0, 0%, 98%);
+  --gray-text: hsl(0, 0%, 13%);
+  --gray-light: hsl(0, 0%, 96%);
+  --radius: 1rem;
+}
+
+.dark {
+  --background: hsl(0, 0%, 0%);
+  --foreground: hsl(0, 0%, 98%);
+  --card: hsl(0, 0%, 4%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --popover: hsl(0, 0%, 4%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --primary: hsl(211, 86%, 43%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --primary-dark: hsl(212, 92%, 32%);
+  --secondary: hsl(122, 43%, 34%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --secondary-dark: hsl(122, 53%, 23%);
+  --muted: hsl(0, 0%, 15%);
+  --muted-foreground: hsl(0, 0%, 64%);
+  --accent: hsl(0, 0%, 15%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(4, 73%, 51%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --destructive-dark: hsl(8, 80%, 36%);
+  --border: hsl(0, 0%, 15%);
+  --input: hsl(0, 0%, 15%);
+  --ring: hsl(211, 86%, 43%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-gray-soft text-gray-text text-xl leading-relaxed;
+    font-family: 'Open Sans', sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  
+  .font-heading {
+    font-family: 'Roboto', sans-serif;
+  }
+}
+
+@layer components {
+  .touch-target {
+    min-height: 56px;
+    min-width: 56px;
+  }
+  
+  .card-shadow {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  .medication-card {
+    transition: all 0.2s ease;
+  }
+  
+  .medication-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.3s ease-in;
+  }
+  
+  .alert-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@layer utilities {
+  .text-xxl {
+    font-size: 28px;
+  }
+  
+  .text-xxxl {
+    font-size: 32px;
+  }
+}
+
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .8;
+  }
+}

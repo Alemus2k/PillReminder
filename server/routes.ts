@@ -1,0 +1,156 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertMedicationSchema, insertMedicationLogSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Medication routes
+  app.get("/api/medications", async (req, res) => {
+    try {
+      const medications = await storage.getAllMedications();
+      res.json(medications);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch medications" });
+    }
+  });
+
+  app.get("/api/medications/:id", async (req, res) => {
+    try {
+      const medication = await storage.getMedication(req.params.id);
+      if (!medication) {
+        return res.status(404).json({ message: "Medication not found" });
+      }
+      res.json(medication);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch medication" });
+    }
+  });
+
+  app.post("/api/medications", async (req, res) => {
+    try {
+      const validatedData = insertMedicationSchema.parse(req.body);
+      const medication = await storage.createMedication(validatedData);
+      res.status(201).json(medication);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid medication data" });
+    }
+  });
+
+  app.put("/api/medications/:id", async (req, res) => {
+    try {
+      const validatedData = insertMedicationSchema.partial().parse(req.body);
+      const medication = await storage.updateMedication(req.params.id, validatedData);
+      if (!medication) {
+        return res.status(404).json({ message: "Medication not found" });
+      }
+      res.json(medication);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid medication data" });
+    }
+  });
+
+  app.delete("/api/medications/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteMedication(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Medication not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete medication" });
+    }
+  });
+
+  // Medication log routes
+  app.get("/api/medication-logs/today", async (req, res) => {
+    try {
+      const logs = await storage.getTodaysMedicationLogs();
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch today's logs" });
+    }
+  });
+
+  app.get("/api/medication-logs/date/:date", async (req, res) => {
+    try {
+      const logs = await storage.getMedicationLogsByDate(req.params.date);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch logs for date" });
+    }
+  });
+
+  app.get("/api/medication-logs/medication/:medicationId", async (req, res) => {
+    try {
+      const logs = await storage.getMedicationLogsByMedication(req.params.medicationId);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch medication logs" });
+    }
+  });
+
+  app.post("/api/medication-logs", async (req, res) => {
+    try {
+      const validatedData = insertMedicationLogSchema.parse(req.body);
+      const log = await storage.createMedicationLog(validatedData);
+      res.status(201).json(log);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid medication log data" });
+    }
+  });
+
+  app.put("/api/medication-logs/:id", async (req, res) => {
+    try {
+      const validatedData = insertMedicationLogSchema.partial().parse(req.body);
+      const log = await storage.updateMedicationLog(req.params.id, validatedData);
+      if (!log) {
+        return res.status(404).json({ message: "Medication log not found" });
+      }
+      res.json(log);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid medication log data" });
+    }
+  });
+
+  // Generate today's medication schedule
+  app.post("/api/generate-schedule", async (req, res) => {
+    try {
+      const medications = await storage.getAllMedications();
+      const today = new Date();
+      const todayStr = today.toISOString().split('T')[0];
+      
+      // Clear existing logs for today
+      const existingLogs = await storage.getTodaysMedicationLogs();
+      
+      // Generate new logs for each medication's reminder times
+      for (const medication of medications) {
+        for (const timeStr of medication.reminderTimes) {
+          const [hours, minutes] = timeStr.split(':').map(Number);
+          const scheduledTime = new Date(today);
+          scheduledTime.setHours(hours, minutes, 0, 0);
+          
+          // Only create if scheduled time hasn't passed or doesn't exist
+          const existingLog = existingLogs.find(log => 
+            log.medicationId === medication.id && 
+            new Date(log.scheduledTime).getTime() === scheduledTime.getTime()
+          );
+          
+          if (!existingLog && scheduledTime.getTime() >= Date.now()) {
+            await storage.createMedicationLog({
+              medicationId: medication.id,
+              scheduledTime,
+              status: 'scheduled'
+            });
+          }
+        }
+      }
+      
+      res.json({ message: "Schedule generated successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate schedule" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
