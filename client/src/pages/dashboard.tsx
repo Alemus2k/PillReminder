@@ -55,32 +55,21 @@ export default function Dashboard() {
 
     const checkReminders = () => {
       const now = new Date();
-      console.log("Checking reminders at:", now.toISOString());
       
       // Find overdue medications (scheduled time has passed but not taken)
       const overdueLog = todaysLogs.find((log: MedicationLog) => {
         const scheduledTime = new Date(log.scheduledTime);
         const timeDiff = now.getTime() - scheduledTime.getTime();
         
-        console.log("Checking medication:", {
-          logId: log.id,
-          scheduledTime: scheduledTime.toISOString(),
-          currentTime: now.toISOString(),
-          timeDiff,
-          status: log.status,
-          isOverdue: log.status === 'scheduled' && timeDiff >= 0 && timeDiff <= 60 * 60 * 1000
-        });
-        
-        // Show reminder if it's within 1 hour of scheduled time and not taken
+        // Show reminder if it's time for medication (within 5 minutes window) and not taken
         return log.status === 'scheduled' && 
-               timeDiff >= 0 && 
-               timeDiff <= 60 * 60 * 1000; // 1 hour window
+               timeDiff >= -300000 && // 5 minutes before
+               timeDiff <= 3600000; // 1 hour after
       });
 
       if (overdueLog && !activeReminder) {
         const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
         if (medication) {
-          console.log("TRIGGERING REMINDER:", { medication: medication.name, time: new Date(overdueLog.scheduledTime).toISOString() });
           setActiveReminder({ medication, log: overdueLog });
           audioNotification.play();
         }
