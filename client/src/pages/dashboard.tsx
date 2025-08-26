@@ -40,8 +40,9 @@ export default function Dashboard() {
         status
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/medication-logs/today'] });
+      // Clear the reminder immediately
       setActiveReminder(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/medication-logs/today'] });
       toast({
         title: "Medication marked as taken",
         description: "Keep up the good work!",
@@ -91,7 +92,7 @@ export default function Dashboard() {
   }, []);
 
   const handleMarkTaken = () => {
-    if (activeReminder) {
+    if (activeReminder && !markTakenMutation.isPending) {
       markTakenMutation.mutate({ 
         logId: activeReminder.log.id, 
         status: 'taken' 
