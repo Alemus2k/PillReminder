@@ -126,7 +126,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const medication of medications) {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
-          const scheduledTime = new Date(today);
+          const scheduledTime = new Date();
           scheduledTime.setHours(hours, minutes, 0, 0);
           
           // Only create if scheduled time hasn't passed or doesn't exist

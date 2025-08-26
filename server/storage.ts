@@ -64,14 +64,13 @@ export class MemStorage implements IStorage {
   }
 
   async getMedicationLogsByDate(date: string): Promise<MedicationLog[]> {
-    const targetDate = new Date(date);
-    const startOfDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-    const endOfDay = new Date(startOfDay);
-    endOfDay.setDate(endOfDay.getDate() + 1);
+    const targetDate = new Date(date + 'T00:00:00');
+    const startOfDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0, 0);
+    const endOfDay = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59, 999);
 
     return Array.from(this.medicationLogs.values()).filter(log => {
       const logDate = new Date(log.scheduledTime);
-      return logDate >= startOfDay && logDate < endOfDay;
+      return logDate >= startOfDay && logDate <= endOfDay;
     });
   }
 
@@ -100,7 +99,8 @@ export class MemStorage implements IStorage {
   }
 
   async getTodaysMedicationLogs(): Promise<MedicationLog[]> {
-    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     return this.getMedicationLogsByDate(today);
   }
 }
