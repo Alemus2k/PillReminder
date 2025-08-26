@@ -116,8 +116,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/generate-schedule", async (req, res) => {
     try {
       const medications = await storage.getAllMedications();
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
+      
+      // Get timezone offset from the request headers or default to server time
+      const clientTimezoneOffset = req.headers['x-timezone-offset'] 
+        ? parseInt(req.headers['x-timezone-offset'] as string) 
+        : new Date().getTimezoneOffset();
       
       // Clear existing logs for today
       const existingLogs = await storage.getTodaysMedicationLogs();
@@ -126,16 +129,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const medication of medications) {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
-          const scheduledTime = new Date();
-          scheduledTime.setHours(hours, minutes, 0, 0);
+          
+          // Create scheduled time for today - treat the time as if it's in the user's timezone
+          // Since server is UTC, we need to adjust for the user's timezone
+          const now = new Date();
+          const utcYear = now.getUTCFullYear();
+          const utcMonth = now.getUTCMonth();
+          const utcDate = now.getUTCDate();
+          
+          // Create the time as UTC but representing the user's local time
+          const scheduledTime = new Date(Date.UTC(utcYear, utcMonth, utcDate, hours, minutes, 0, 0));
           
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
             log.medicationId === medication.id && 
-            new Date(log.scheduledTime).getTime() === scheduledTime.getTime()
+            Math.abs(new Date(log.scheduledTime).getTime() - scheduledTime.getTime()) < 60000 // within 1 minute
           );
           
-          if (!existingLog && scheduledTime.getTime() >= Date.now()) {
+          if (!existingLog) {
             await storage.createMedicationLog({
               medicationId: medication.id,
               scheduledTime,
