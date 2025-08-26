@@ -130,23 +130,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time correctly based on timezone
+          // Create scheduled time - ALWAYS schedule for today regardless of timezone
+          // The frontend will handle timezone display properly
           const today = new Date();
-          let scheduledTime;
+          const scheduledTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, 0, 0);
           
-          if (medication.timezone === 'America/Los_Angeles') {
-            // For PST (UTC-8), convert PST time to UTC by adding 8 hours
-            const utcHours = (hours + 8) % 24;
-            scheduledTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), utcHours, minutes, 0, 0);
-            
-            // If adding 8 hours pushes us to the next day, adjust date
-            if (hours + 8 >= 24) {
-              scheduledTime.setDate(scheduledTime.getDate() + 1);
-            }
-          } else {
-            // For UTC or other timezones, use the time as-is
-            scheduledTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, 0, 0);
-          }
+          console.log(`Creating log for ${medication.name} at ${timeStr} (${medication.timezone}) -> ${scheduledTime.toISOString()}`);
           
           
           
