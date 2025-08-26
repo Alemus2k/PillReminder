@@ -130,10 +130,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const timeStr of medication.reminderTimes) {
           const [hours, minutes] = timeStr.split(':').map(Number);
           
-          // Create scheduled time using the medication's timezone
-          // Simply create a date for today with the specified hours and minutes
-          const scheduledTime = new Date();
-          scheduledTime.setHours(hours, minutes, 0, 0);
+          // Create scheduled time in the user's timezone without UTC conversion
+          // Store the time as the user intended in their timezone
+          const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD format
+          const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`;
+          
+          // Create the datetime string and parse it
+          // This keeps the time in the user's intended timezone
+          const scheduledTime = new Date(`${today}T${timeString}`);
           
           
           

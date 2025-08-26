@@ -28,8 +28,7 @@ export default function MedicationCard({ medication, logs, onStatusUpdate }: Med
         text: `Missed: ${new Date(lastMissed.scheduledTime).toLocaleTimeString('en-US', { 
           hour: 'numeric', 
           minute: '2-digit',
-          hour12: true,
-          timeZone: medication.timezone || 'America/Los_Angeles'
+          hour12: true
         })}`,
         status: "Missed" as const
       };
@@ -53,8 +52,7 @@ export default function MedicationCard({ medication, logs, onStatusUpdate }: Med
         text: `Next: ${new Date(nextLog.scheduledTime).toLocaleTimeString('en-US', { 
           hour: 'numeric', 
           minute: '2-digit',
-          hour12: true,
-          timeZone: medication.timezone || 'America/Los_Angeles'
+          hour12: true
         })}`,
         status: "Scheduled" as const
       };
