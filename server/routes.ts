@@ -134,11 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // The frontend will handle timezone display properly
           const today = new Date();
           const scheduledTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, 0, 0);
-          
-          console.log(`Creating log for ${medication.name} at ${timeStr} (${medication.timezone}) -> ${scheduledTime.toISOString()}`);
-          
-          
-          
+
           // Only create if scheduled time hasn't passed or doesn't exist
           const existingLog = existingLogs.find(log => 
             log.medicationId === medication.id && 

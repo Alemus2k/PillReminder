@@ -20,9 +20,10 @@ export default function Dashboard() {
     queryKey: ['/api/medications'],
   });
 
-  // Fetch today's logs
+  // Fetch today's logs - refetch every 30 seconds to stay current
   const { data: todaysLogs = [], isLoading: logsLoading } = useQuery({
     queryKey: ['/api/medication-logs/today'],
+    refetchInterval: 30000,
   });
 
   // Generate schedule mutation
@@ -49,44 +50,48 @@ export default function Dashboard() {
     },
   });
 
-  // Check for active reminders
+  // Check for active reminders every 10 seconds
   useEffect(() => {
-    if (!medications.length || !todaysLogs.length) return;
+    if (!medications.length) return;
 
     const checkReminders = () => {
-      const now = new Date();
-      
-      // Find overdue medications (scheduled time has passed but not taken)
-      const overdueLog = todaysLogs.find((log: MedicationLog) => {
-        const scheduledTime = new Date(log.scheduledTime);
-        const timeDiff = now.getTime() - scheduledTime.getTime();
-        
-        // Show reminder if it's time for medication (within 5 minutes window) and not taken
-        return log.status === 'scheduled' && 
-               timeDiff >= -300000 && // 5 minutes before
-               timeDiff <= 3600000; // 1 hour after
-      });
+      if (activeReminder) return; // already showing one
 
-      if (overdueLog && !activeReminder) {
-        const medication = medications.find((med: Medication) => med.id === overdueLog.medicationId);
-        if (medication) {
-          console.log("🔔 SHOWING REMINDER POPUP:", { 
-            medication: medication.name, 
-            logId: overdueLog.id,
-            status: overdueLog.status 
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      const currentTotalMinutes = currentHour * 60 + currentMinute;
+
+      for (const medication of medications as Medication[]) {
+        for (const timeStr of medication.reminderTimes) {
+          const [rHour, rMinute] = timeStr.split(':').map(Number);
+          const reminderTotalMinutes = rHour * 60 + rMinute;
+
+          // Check if current local time is within 0-59 minutes past the reminder time
+          const diffMinutes = currentTotalMinutes - reminderTotalMinutes;
+          if (diffMinutes < 0 || diffMinutes >= 60) continue;
+
+          // Find the matching log for this medication+time and check it's not already taken
+          // The server stores reminder times as UTC using the time the user entered (e.g. "17:25" -> 17:25 UTC)
+          // so we compare against UTC hours/minutes of the stored timestamp
+          const matchingLog = (todaysLogs as MedicationLog[]).find(log => {
+            if (log.medicationId !== medication.id) return false;
+            if (log.status !== 'scheduled') return false;
+            const t = new Date(log.scheduledTime);
+            return t.getUTCHours() === rHour && t.getUTCMinutes() === rMinute;
           });
-          setActiveReminder({ medication, log: overdueLog });
-          audioNotification.play();
+
+          if (matchingLog) {
+            setActiveReminder({ medication, log: matchingLog });
+            audioNotification.play();
+            return;
+          }
         }
       }
     };
 
-    // Check immediately
     checkReminders();
-    
-    // Check every 10 seconds
     const interval = setInterval(checkReminders, 10000);
-    
     return () => clearInterval(interval);
   }, [medications, todaysLogs, activeReminder]);
 
@@ -97,9 +102,6 @@ export default function Dashboard() {
 
   const handleMarkTaken = () => {
     if (activeReminder) {
-      console.log("✅ USER CLICKED 'Yes, I Took It':", { 
-        logId: activeReminder.log.id 
-      });
       markTakenMutation.mutate({ 
         logId: activeReminder.log.id, 
         status: 'taken' 

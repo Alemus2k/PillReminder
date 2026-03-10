@@ -59,6 +59,21 @@ export default function MedicationCard({ medication, logs, onStatusUpdate }: Med
         status: "Scheduled" as const
       };
     }
+
+    if (todaysLogs.length === 0) {
+      return {
+        icon: Clock,
+        color: "text-gray-400",
+        bgColor: "bg-gray-300",
+        text: `Scheduled: ${medication.reminderTimes.map(t => {
+          const [h, m] = t.split(':').map(Number);
+          const d = new Date();
+          d.setHours(h, m, 0, 0);
+          return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }).join(', ')}`,
+        status: "Scheduled" as const
+      };
+    }
     
     return {
       icon: Check,
