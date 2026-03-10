@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-**In Memory of Lola Teresa
+**In Memory of Lola Teresa**
 
 I was actually building this app for my girlfirend's grandmother, when I showed her the prototype she could not believe that I had made it. "You made this?" she asked me repeatedly, as if it was some kind of magic she couldn't comprehend. She passed away recently, before I could finish it, but that made me want to finish it even more.
 
