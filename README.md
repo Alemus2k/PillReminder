@@ -9,6 +9,8 @@ I was actually building this app for my girlfirend's grandmother, when I showed 
 
 This is a full-stack medication reminder application built with a React frontend and Express backend. The app helps users track and manage their medication schedules with features like medication management, reminder logs, and real-time notifications. It's designed as a mobile-first Progressive Web Application (PWA) that provides an intuitive interface for medication tracking and adherence monitoring.
 
+I tried to use this project to force myself to learn React but out of frustration ended up building a lot of it with an agent, not quite what I was going for but I suppose it's good building my experience with different agents, hopefully I'll find some time to learn React better soon, it seems fun.
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
